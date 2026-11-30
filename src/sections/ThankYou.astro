@@ -1,0 +1,35 @@
+---
+import { thankYouContent } from '../data/thank-you';
+import Button from '../components/ui/Button.astro';
+---
+
+<section class="thanks" aria-labelledby="thanks-title">
+  <div class="thanks__inner">
+    <div class="thanks__message">
+      <p class="thanks__eyebrow"><span></span>{thankYouContent.eyebrow}</p>
+      <h1 id="thanks-title">{thankYouContent.title}</h1>
+      <p class="thanks__description">{thankYouContent.description}</p>
+      <Button href="/">{thankYouContent.buttonLabel}</Button>
+    </div>
+    <aside class="thanks__next">
+      <h2>{thankYouContent.nextTitle}</h2>
+      <ol>{thankYouContent.nextSteps.map((step) => <li>{step}</li>)}</ol>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .thanks{min-height:520px;display:flex;align-items:center;background:#000;color:#fefefe;padding:88px var(--space-container-x)}
+  .thanks__inner{width:min(100%,1280px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1fr);gap:100px;align-items:center}
+  .thanks__eyebrow{display:flex;align-items:center;gap:10px;color:#aaa;font-size:11px;font-weight:700;letter-spacing:.12em;margin-bottom:28px}
+  .thanks__eyebrow span{width:7px;height:7px;background:var(--color-primary)}
+  .thanks h1{font-size:clamp(42px,4vw,54px);font-weight:900;letter-spacing:-.045em;line-height:1.1;white-space:pre-line}
+  .thanks__description{max-width:500px;margin:28px 0 30px;color:#aaa;font-size:18px;line-height:1.6}
+  .thanks__next{align-self:center;border-top:1px solid #333;padding-top:22px}
+  .thanks__next h2{margin-bottom:16px;font-size:18px}
+  .thanks__next ol{display:grid;gap:12px;margin:0;padding:0;color:#aaa;font-size:15px;list-style:none;counter-reset:next}
+  .thanks__next li{display:flex;gap:14px;align-items:center;counter-increment:next}
+  .thanks__next li::before{color:var(--color-primary);content:'0' counter(next);font-size:11px;font-weight:700}
+  @media(max-width:900px){.thanks{padding-block:72px}.thanks__inner{grid-template-columns:1fr;gap:48px}}
+  @media(max-width:560px){.thanks{min-height:0;padding-block:56px}.thanks h1{font-size:40px}}
+</style>

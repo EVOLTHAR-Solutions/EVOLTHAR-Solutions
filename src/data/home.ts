@@ -41,3 +41,73 @@ export const examples = [
     tags: ['SISTEMA INTERNO', 'INTEGRACIONES', 'DASHBOARD'],
   },
 ] as const;
+
+export const workSteps = [
+  { number: '01', title: 'Escuchamos', description: 'Nos cuenta su idea, sus procesos y lo que hoy le está frenando.', outcome: 'Necesidades y prioridades' },
+  { number: '02', title: 'Definimos', description: 'Acordamos alcance, etapas y una inversión acorde con el proyecto.', outcome: 'Propuesta y plan de trabajo' },
+  { number: '03', title: 'Construimos', description: 'Diseñamos y desarrollamos con revisiones y avances que usted puede ver.', outcome: 'Entregas y validación' },
+  { number: '04', title: 'Acompañamos', description: 'Ponemos la solución en marcha y definimos cómo darle continuidad.', outcome: 'Lanzamiento y soporte' },
+] as const;
+
+export const frequentlyAskedQuestions = [
+  {
+    question: '¿Necesito saber de tecnología para empezar?',
+    description: 'No. Basta con que nos cuente qué quiere lograr o qué proceso necesita mejorar. Le ayudamos a definir una solución y le explicamos cada decisión con claridad.',
+  },
+  {
+    question: '¿Cuánto cuesta desarrollar mi proyecto?',
+    description: 'Depende del alcance, las funcionalidades y las integraciones que necesite. Primero entendemos su objetivo y después le presentamos una propuesta clara, con etapas e inversión estimada.',
+  },
+  {
+    question: '¿Cuánto tiempo toma una solución?',
+    description: 'El plazo depende del tipo de solución y su alcance. Definimos un plan de trabajo por etapas y le compartimos avances para que sepa qué esperar durante el proceso.',
+  },
+  {
+    question: '¿Pueden mejorar o conectar un sistema existente?',
+    description: 'Sí. Revisamos las herramientas y procesos que ya utiliza para identificar cómo mejorarlos o conectarlos con una solución nueva.',
+  },
+  {
+    question: '¿Qué sucede después del lanzamiento?',
+    description: 'Podemos acordar soporte y mantenimiento para atender ajustes, mantener la solución funcionando y acompañar su evolución.',
+  },
+] as const;
+
+export const ongoingSupport = {
+  title: 'EL LANZAMIENTO\nNO ES EL FINAL\nDEL CAMINO.',
+  description: 'Su herramienta necesita seguir siendo útil. Acordamos el soporte y mantenimiento para acompañarle también después de publicar.',
+  topics: ['Mantenimiento', 'Soporte', 'Evolución'],
+} as const;
+
+export const companyIdentity = {
+  description: 'Zenith Technologic Solutions Company. Un aliado cercano para hacer más accesible la tecnología y convertirla en una herramienta de trabajo real.',
+  statement: 'LA TECNOLOGÍA DEBE\nTRABAJAR PARA LAS PERSONAS.\nNO AL REVÉS.',
+  values: ['Accesibilidad', 'Empatía', 'Soluciones que evolucionan'],
+} as const;
+
+export const contactSection = {
+  title: 'SU IDEA\nMERECE UN\nBUEN PUNTO\nDE PARTIDA.',
+  description: 'Cuéntenos qué quiere construir o qué necesita mejorar. No hace falta un documento técnico: su contexto es el mejor comienzo.',
+  nextSteps: ['Revisamos su necesidad.', 'Conversamos para aclarar el alcance.', 'Le proponemos los siguientes pasos.'],
+  solutions: ['Sitio web', 'Tienda en línea', 'Aplicación web o móvil', 'Software a la medida', 'MVP', 'Integraciones y dashboards', 'Otro'],
+  budgets: ['Por definir', 'Menos de $25,000 MXN', '$25,000–$75,000 MXN', '$75,000–$150,000 MXN', 'Más de $150,000 MXN'],
+  dates: ['Sin fecha definida', 'Lo antes posible', 'En 1–3 meses', 'En 3–6 meses', 'Más adelante'],
+} as const;
+
+export const footerNavigation = [
+  {
+    title: 'EXPLORAR',
+    links: [
+      { label: 'Servicios', href: '#servicios' },
+      { label: 'Soluciones', href: '#soluciones' },
+      { label: 'Cómo trabajamos', href: '#como-trabajamos' },
+    ],
+  },
+  {
+    title: 'CONOCERNOS',
+    links: [
+      { label: 'Nosotros', href: '#nosotros' },
+      { label: 'Preguntas frecuentes', href: '#preguntas-frecuentes' },
+      { label: 'Consultar un proyecto ↗', href: '#contacto' },
+    ],
+  },
+] as const;

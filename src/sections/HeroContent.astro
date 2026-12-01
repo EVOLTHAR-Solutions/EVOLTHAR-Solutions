@@ -26,13 +26,52 @@ import Button from "../components/ui/Button.astro";
             </Button>
         </div>
     </div>
-    <div
-        class="visual"
-        data-constellation
-        role="img"
-        aria-label="Animación 3D de una constelación que asciende hasta una estrella brillante en el cenit"
-    >
+    <div class="visual" data-constellation>
         <canvas class="visual__canvas" aria-hidden="true"></canvas>
+        <nav class="journey" aria-label="Explore las etapas de esta página">
+            <a
+                class="journey__node is-active"
+                href="#inicio"
+                data-stage="inicio"
+                aria-current="location"
+                style="--x: 8%; --y: 78%"
+            >
+                <span class="journey__label"><small>01</small> Inicio</span>
+            </a>
+            <a
+                class="journey__node"
+                href="#como-trabajamos"
+                data-stage="como-trabajamos"
+                style="--x: 25%; --y: 53%"
+            >
+                <span class="journey__label"><small>02</small> Cómo trabajamos</span>
+            </a>
+            <a
+                class="journey__node"
+                href="#servicios"
+                data-stage="servicios"
+                style="--x: 44%; --y: 66%"
+            >
+                <span class="journey__label"><small>03</small> Servicios</span>
+            </a>
+            <a
+                class="journey__node"
+                href="#soluciones"
+                data-stage="soluciones"
+                style="--x: 64%; --y: 35%"
+            >
+                <span class="journey__label"><small>04</small> Soluciones</span>
+            </a>
+            <a
+                class="journey__node journey__node--end"
+                href="#ejemplos"
+                data-stage="ejemplos"
+                style="--x: 85%; --y: 48%"
+            >
+                <span class="journey__label"><small>05</small> Ejemplos</span>
+            </a>
+            <p class="journey__hint">Siga las estrellas <span aria-hidden="true">↗</span></p>
+        </nav>
     </div>
 </section>
 <script>
@@ -59,10 +98,6 @@ import Button from "../components/ui/Button.astro";
             const reducedMotion = window.matchMedia(
                 "(prefers-reduced-motion: reduce)",
             ).matches;
-            const down = new THREE.Vector3(0, -0.42, -1).normalize();
-            const up = new THREE.Vector3(0, 0.47, -1).normalize();
-            const lookDirection = new THREE.Vector3();
-            const lookTarget = new THREE.Vector3();
 
             let seed = 42;
             const random = () => {
@@ -104,107 +139,114 @@ import Button from "../components/ui/Button.astro";
                 scene.add(field);
             }
 
+            const journey = mount.querySelector<HTMLElement>(".journey");
+            const stageLinks = journey
+                ? [...journey.querySelectorAll<HTMLAnchorElement>("[data-stage]")]
+                : [];
+            const depths = [10, 14, 12, 16, 13];
             const constellation = new THREE.Group();
-            const constellationPoints = [
-                [-5.8, -3.1, -12],
-                [-4.2, -1.9, -13],
-                [-2.6, -2.8, -12.5],
-                [-1.1, -0.6, -14],
-                [0.8, -1.5, -13],
-                [2.1, 0.4, -15],
-                [3.8, -0.4, -14],
-                [5.5, 1.5, -16],
-                [6.6, 0.1, -15],
-            ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-            const constellationLine = new THREE.BufferGeometry().setFromPoints(
-                constellationPoints,
-            );
-            constellation.add(
-                new THREE.Line(
-                    constellationLine,
-                    new THREE.LineBasicMaterial({
-                        color: 0x8ca9e8,
-                        transparent: true,
-                        opacity: 0.42,
-                    }),
-                ),
-            );
-
-            const nodeGeometry = new THREE.BufferGeometry().setFromPoints(
-                constellationPoints,
-            );
-            const nodeMaterial = new THREE.PointsMaterial({
-                color: 0xdbe6ff,
-                size: 0.12,
-                transparent: true,
-                opacity: 0.95,
-                sizeAttenuation: true,
+            const starShape = new THREE.Shape();
+            for (let point = 0; point < 10; point += 1) {
+                const angle = -Math.PI / 2 + (point * Math.PI) / 5;
+                const radius = point % 2 === 0 ? 1 : 0.43;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                if (point === 0) starShape.moveTo(x, y);
+                else starShape.lineTo(x, y);
+            }
+            starShape.closePath();
+            const nodeGeometry = new THREE.ExtrudeGeometry(starShape, {
+                depth: 0.28,
+                bevelEnabled: true,
+                bevelSegments: 2,
+                bevelSize: 0.04,
+                bevelThickness: 0.025,
+                steps: 1,
             });
-            constellation.add(new THREE.Points(nodeGeometry, nodeMaterial));
+            nodeGeometry.center();
+            const glowCanvas = document.createElement("canvas");
+            glowCanvas.width = 128;
+            glowCanvas.height = 128;
+            const glowContext = glowCanvas.getContext("2d");
+            if (glowContext) {
+                const gradient = glowContext.createRadialGradient(64, 64, 0, 64, 64, 64);
+                gradient.addColorStop(0, "rgba(255,255,255,0.9)");
+                gradient.addColorStop(0.16, "rgba(255,255,255,0.48)");
+                gradient.addColorStop(0.45, "rgba(255,255,255,0.12)");
+                gradient.addColorStop(1, "rgba(255,255,255,0)");
+                glowContext.fillStyle = gradient;
+                glowContext.fillRect(0, 0, 128, 128);
+            }
+            const glowTexture = new THREE.CanvasTexture(glowCanvas);
+            glowTexture.colorSpace = THREE.SRGBColorSpace;
+            const nodes = stageLinks.map((link, index) => {
+                const depth = index === 3 ? 13 : index === 4 ? 12 : depths[index] ?? 12;
+                const group = new THREE.Group();
+                const material = new THREE.MeshBasicMaterial({
+                    color: index === 0 ? 0xff7180 : 0xe2edff,
+                });
+                const star = new THREE.Mesh(nodeGeometry, material);
+                star.scale.setScalar(depth * 0.009);
+                star.renderOrder = 3;
+                star.rotation.z = index >= 3 ? -0.08 : 0;
+                group.add(star);
+
+                const glowMaterial = new THREE.SpriteMaterial({
+                    map: glowTexture,
+                    color: index === 0 ? 0xff7180 : 0xaac5ff,
+                    transparent: true,
+                    opacity: 0.26,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    depthTest: false,
+                });
+                const glow = new THREE.Sprite(glowMaterial);
+                glow.scale.setScalar(depth * 0.045);
+                glow.renderOrder = 2;
+                glowMaterial.opacity = index >= 3 ? 0.16 : 0.26;
+                group.add(glow);
+                constellation.add(group);
+                return { link, group, material, glowMaterial, depth };
+            });
             scene.add(constellation);
 
-            const makeGlowTexture = () => {
-                const glowCanvas = document.createElement("canvas");
-                glowCanvas.width = 128;
-                glowCanvas.height = 128;
-                const context = glowCanvas.getContext("2d");
-                if (!context) return null;
-                const gradient = context.createRadialGradient(
-                    64,
-                    64,
-                    0,
-                    64,
-                    64,
-                    64,
-                );
-                gradient.addColorStop(0, "rgba(255,255,255,1)");
-                gradient.addColorStop(0.08, "rgba(255,244,214,0.95)");
-                gradient.addColorStop(0.24, "rgba(255,198,111,0.38)");
-                gradient.addColorStop(1, "rgba(255,174,80,0)");
-                context.fillStyle = gradient;
-                context.fillRect(0, 0, 128, 128);
-                const texture = new THREE.CanvasTexture(glowCanvas);
-                texture.colorSpace = THREE.SRGBColorSpace;
-                return texture;
-            };
-
-            const zenith = new THREE.Group();
-            zenith.position.set(0, 7.5, -16);
-            const core = new THREE.Mesh(
-                new THREE.SphereGeometry(0.13, 20, 20),
-                new THREE.MeshBasicMaterial({ color: 0xfff2cf }),
+            const constellationLine = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({
+                    color: 0x9bb7ff,
+                    transparent: true,
+                    opacity: 0.72,
+                }),
             );
-            zenith.add(core);
+            constellation.add(constellationLine);
 
-            const glowTexture = makeGlowTexture();
-            if (glowTexture) {
-                const glow = new THREE.Sprite(
-                    new THREE.SpriteMaterial({
-                        map: glowTexture,
-                        color: 0xffd39b,
-                        transparent: true,
-                        blending: THREE.AdditiveBlending,
-                        depthWrite: false,
-                    }),
+            const positionNodes = () => {
+                if (!journey) return;
+                const mountRect = mount.getBoundingClientRect();
+                const journeyRect = journey.getBoundingClientRect();
+                for (const node of nodes) {
+                    const x = Number.parseFloat(
+                        node.link.style.getPropertyValue("--x"),
+                    ) / 100;
+                    const y = Number.parseFloat(
+                        node.link.style.getPropertyValue("--y"),
+                    ) / 100;
+                    const screenX = journeyRect.left + journeyRect.width * x;
+                    const screenY = journeyRect.top + journeyRect.height * y;
+                    const ndcX = ((screenX - mountRect.left) / mountRect.width) * 2 - 1;
+                    const ndcY = 1 - ((screenY - mountRect.top) / mountRect.height) * 2;
+                    const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * node.depth;
+                    node.group.position.set(
+                        ndcX * halfHeight * camera.aspect,
+                        ndcY * halfHeight,
+                        -node.depth,
+                    );
+                }
+                constellationLine.geometry.dispose();
+                constellationLine.geometry = new THREE.BufferGeometry().setFromPoints(
+                    nodes.map((node) => node.group.position),
                 );
-                glow.scale.set(5.4, 5.4, 1);
-                zenith.add(glow);
-            }
-
-            const flareMaterial = new THREE.LineBasicMaterial({
-                color: 0xffefc6,
-                transparent: true,
-                opacity: 0.8,
-            });
-            const flareGeometry = new THREE.BufferGeometry().setFromPoints([
-                new THREE.Vector3(-0.75, 0, 0),
-                new THREE.Vector3(0.75, 0, 0),
-                new THREE.Vector3(0, -0.75, 0),
-                new THREE.Vector3(0, 0.75, 0),
-            ]);
-            const flare = new THREE.LineSegments(flareGeometry, flareMaterial);
-            zenith.add(flare);
-            scene.add(zenith);
+            };
 
             const resize = () => {
                 const { width, height } = mount.getBoundingClientRect();
@@ -212,59 +254,87 @@ import Button from "../components/ui/Button.astro";
                 camera.aspect = width / height;
                 camera.updateProjectionMatrix();
                 renderer.setSize(width, height, false);
+                positionNodes();
             };
-            const observer = new ResizeObserver(resize);
-            observer.observe(mount);
+            const resizeObserver = new ResizeObserver(resize);
+            resizeObserver.observe(mount);
             resize();
 
-            const startedAt = performance.now();
-            const startDelay = 350;
-            const riseDuration = 5200;
-            const zenithPause = 2800;
-            const descentDuration = 5200;
-            const nadirPause = 2800;
-            const cycleDuration =
-                riseDuration + zenithPause + descentDuration + nadirPause;
+            const pointer = new THREE.Vector2();
+            let pointerActive = false;
+            mount.addEventListener("pointermove", (event) => {
+                const rect = mount.getBoundingClientRect();
+                pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = 1 - ((event.clientY - rect.top) / rect.height) * 2;
+                pointerActive = true;
+            });
+            mount.addEventListener("pointerleave", () => {
+                pointerActive = false;
+            });
+            nodes.forEach((node) => {
+                node.link.addEventListener("pointerenter", () => {
+                    node.group.scale.setScalar(1.35);
+                });
+                node.link.addEventListener("pointerleave", () => {
+                    node.group.scale.setScalar(1);
+                });
+            });
+
+            const syncLabels = () => {
+                if (!journey) return;
+                const rect = journey.getBoundingClientRect();
+                const mountRect = mount.getBoundingClientRect();
+                for (const node of nodes) {
+                    const projected = node.group.position
+                        .clone()
+                        .applyMatrix4(constellation.matrixWorld)
+                        .project(camera);
+                    const screenX = mountRect.left + ((projected.x + 1) / 2) * mountRect.width;
+                    const screenY = mountRect.top + ((1 - projected.y) / 2) * mountRect.height;
+                    node.link.style.left = `${((screenX - rect.left) / rect.width) * 100}%`;
+                    node.link.style.top = `${((screenY - rect.top) / rect.height) * 100}%`;
+                }
+            };
 
             const animate = (now: number) => {
-                const elapsed = now - startedAt - startDelay;
-                const phase = elapsed < 0 ? 0 : elapsed % cycleDuration;
-                let progress = 0;
-
-                if (reducedMotion) {
-                    progress = 1;
-                } else if (phase < riseDuration) {
-                    progress = phase / riseDuration;
-                } else if (phase < riseDuration + zenithPause) {
-                    progress = 1;
-                } else if (
-                    phase <
-                    riseDuration + zenithPause + descentDuration
-                ) {
-                    progress =
-                        1 -
-                        (phase - riseDuration - zenithPause) / descentDuration;
-                }
-
-                const eased = progress * progress * (3 - 2 * progress);
-                lookDirection.copy(down).lerp(up, eased).normalize();
-                lookTarget.copy(lookDirection).multiplyScalar(12);
-                camera.lookAt(lookTarget);
-
-                const shimmer = reducedMotion
-                    ? 1
-                    : 1 + Math.sin(now * 0.0018) * 0.06;
-                zenith.scale.setScalar(shimmer);
-                const drift = reducedMotion
-                    ? 0
-                    : Math.sin(now * 0.00012) * 0.025;
                 for (const field of starFields) {
-                    field.rotation.y = drift;
+                    field.rotation.y = reducedMotion
+                        ? 0
+                        : Math.sin(now * 0.00012) * 0.025;
+                }
+                if (!reducedMotion) {
+                    const targetX = pointerActive ? -pointer.y * 0.1 : 0;
+                    const targetY = pointerActive ? pointer.x * 0.12 : 0;
+                    constellation.rotation.x += (targetX - constellation.rotation.x) * 0.04;
+                    constellation.rotation.y += (targetY - constellation.rotation.y) * 0.04;
                 }
                 renderer.render(scene, camera);
+                syncLabels();
                 if (!reducedMotion) requestAnimationFrame(animate);
             };
             requestAnimationFrame(animate);
+
+            const stages = stageLinks
+                .map((link) => document.getElementById(link.dataset.stage ?? ""))
+                .filter((section): section is HTMLElement => section !== null);
+            const stageObserver = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        if (!entry.isIntersecting) continue;
+                        const activeId = entry.target.id;
+                        nodes.forEach((node) => {
+                            const isActive = node.link.dataset.stage === activeId;
+                            node.link.classList.toggle("is-active", isActive);
+                            if (isActive) node.link.setAttribute("aria-current", "location");
+                            else node.link.removeAttribute("aria-current");
+                            node.material.color.set(isActive ? 0xff7180 : 0xe2edff);
+                            node.glowMaterial.color.set(isActive ? 0xff6578 : 0xaac5ff);
+                        });
+                    }
+                },
+                { rootMargin: "-35% 0px -55% 0px" },
+            );
+            stages.forEach((stage) => stageObserver.observe(stage));
         } catch (error) {
             console.warn(
                 "The Three.js constellation could not be initialized.",
@@ -281,6 +351,7 @@ import Button from "../components/ui/Button.astro";
         grid-template-columns: 1.05fr 0.95fr;
         align-items: stretch;
         gap: 48px;
+        min-height: 680px;
         padding: 88px var(--space-container-x) 64px;
         overflow: hidden;
     }
@@ -342,13 +413,13 @@ import Button from "../components/ui/Button.astro";
         background:
             radial-gradient(
                 ellipse at 72% 42%,
-                rgba(33, 53, 100, 0.34),
+                rgba(19, 28, 52, 0.22),
                 transparent 58%
             ),
             linear-gradient(
                 155deg,
-                rgba(10, 15, 31, 0.82),
-                rgba(4, 7, 16, 0.96)
+                rgba(3, 5, 12, 0.94),
+                rgba(0, 0, 3, 0.99)
             );
     }
     .visual::after {
@@ -357,9 +428,9 @@ import Button from "../components/ui/Button.astro";
         inset: 0;
         background: linear-gradient(
             90deg,
-            rgba(0, 0, 0, 0.68) 0%,
-            rgba(0, 0, 0, 0.42) 34%,
-            transparent 76%
+            rgba(0, 0, 0, 0.78) 0%,
+            rgba(0, 0, 0, 0.52) 34%,
+            rgba(0, 0, 0, 0.12) 76%
         );
         content: "";
         pointer-events: none;
@@ -371,14 +442,117 @@ import Button from "../components/ui/Button.astro";
         height: 100%;
         z-index: 1;
     }
+    .journey {
+        position: absolute;
+        z-index: 3;
+        inset: 4% 3% 6% 41%;
+    }
+    .journey__node {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        display: block;
+        width: 1px;
+        height: 1px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        outline-offset: 4px;
+    }
+    .journey__label {
+        position: absolute;
+        top: 50%;
+        left: 22px;
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        width: max-content;
+        max-width: 180px;
+        padding: 7px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 3px;
+        background: rgba(5, 9, 20, 0.82);
+        color: rgba(238, 242, 255, 0.76);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        opacity: 0.82;
+        transform: translateY(-50%);
+        transition: color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+        backdrop-filter: blur(8px);
+    }
+    .journey__node--end .journey__label {
+        right: 22px;
+        left: auto;
+        justify-content: flex-end;
+    }
+    .journey__label small {
+        color: #ff6571;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+    }
+    .journey__node:hover .journey__label,
+    .journey__node:focus-visible .journey__label,
+    .journey__node.is-active .journey__label {
+        border-color: rgba(255, 91, 103, 0.55);
+        color: #fff;
+        opacity: 1;
+    }
+    .journey__hint {
+        position: absolute;
+        right: 2%;
+        bottom: 1%;
+        color: rgba(238, 242, 255, 0.58);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+    .journey__hint span {
+        margin-left: 6px;
+        color: #ff6571;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .journey__label {
+            transition: none;
+        }
+    }
 
     @media (max-width: 900px) {
         .hero {
             grid-template-columns: 1fr;
+            min-height: 800px;
             padding: 64px 24px;
+        }
+        .copy {
+            max-width: 100%;
+        }
+        .journey {
+            inset: 54% 3% 4% 3%;
         }
     }
     @media (max-width: 520px) {
+        .hero {
+            min-height: 900px;
+            padding: 56px 24px;
+        }
+        .copy {
+            max-width: 100%;
+            justify-content: flex-start;
+        }
+        .journey {
+            inset: 63% 6% 5% 6%;
+        }
+        .journey__label {
+            gap: 5px;
+            max-width: 145px;
+            padding: 6px 7px;
+            font-size: 10px;
+        }
+        .journey__hint {
+            right: 0;
+            bottom: 0;
+            font-size: 9px;
+        }
         .visual::after {
             background: linear-gradient(
                 180deg,

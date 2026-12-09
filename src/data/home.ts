@@ -110,5 +110,13 @@ export const footerNavigation = [
       { label: 'Consultar un proyecto ↗', href: '#contacto' },
     ],
   },
+  {
+    title: 'REDES Y CONTACTO',
+    links: [
+      { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61597056943874' },
+      { label: 'Instagram', href: 'https://www.instagram.com/company.zts/' },
+      { label: 'WhatsApp', href: 'https://wa.me/526771014266' },
+      { label: 'company@zts.com.mx' },
+    ],
+  },
 ] as const;
-

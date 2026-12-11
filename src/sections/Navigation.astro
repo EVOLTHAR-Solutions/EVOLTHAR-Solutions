@@ -4,10 +4,10 @@ import Button from "../components/ui/Button.astro";
 ---
 
 <header class="navigation">
-    <a class="brand" href="#inicio" aria-label="ZTS Company, inicio">
-        <img src="/zts-logo.svg" alt="" width="50" height="50" />
-        <span>
-            <strong>ZTS</strong> Company
+    <a class="brand" href="#inicio" aria-label="EVOLTHAR Solutions, inicio">
+        <img src="/evolthar-logo-light.svg" alt="" width="50" height="50" />
+        <span class="brand__name">
+            <strong>EVOLTHAR</strong> <span class="brand__suffix">Solutions</span>
         </span>
     </a>
     <nav aria-label="Navegación principal">
@@ -46,7 +46,7 @@ import Button from "../components/ui/Button.astro";
     nav > a {
         font-size: 14px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 1024px) {
         .navigation {
             padding-inline: 24px;
             gap: 16px;
@@ -67,7 +67,7 @@ import Button from "../components/ui/Button.astro";
         .brand {
             flex: 0 1 auto;
             gap: 8px;
-            font-size: 20px;
+            font-size: clamp(15px, 4vw, 20px);
             white-space: nowrap;
         }
         .brand img {
@@ -80,8 +80,8 @@ import Button from "../components/ui/Button.astro";
         }
         :global(nav .button) {
             min-height: 48px;
-            max-width: 136px;
-            padding-inline: 12px;
+            max-width: 128px;
+            padding-inline: 10px;
             gap: 8px;
             text-align: center;
             font-size: 12px;
@@ -91,17 +91,22 @@ import Button from "../components/ui/Button.astro";
     @media (max-width: 380px) {
         .brand {
             gap: 6px;
-            font-size: 18px;
+            font-size: 15px;
         }
         .brand img {
-            width: 34px;
-            height: 34px;
-            flex-basis: 34px;
+            width: 32px;
+            height: 32px;
+            flex-basis: 32px;
         }
         :global(nav .button) {
-            max-width: 124px;
-            padding-inline: 9px;
-            font-size: 11px;
+            max-width: 110px;
+            padding-inline: 7px;
+            font-size: 10.5px;
+        }
+    }
+    @media (max-width: 340px) {
+        .brand__suffix {
+            display: none;
         }
     }
 </style>

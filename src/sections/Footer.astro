@@ -11,7 +11,7 @@ const socialIcons: Record<string, string> = {
 <footer class="footer">
   <div class="footer__inner">
     <div class="footer__main">
-      <a class="footer__brand" href="#inicio" aria-label="ZTS Company, volver al inicio"><strong>ZTS</strong> <span>Company</span></a>
+      <a class="footer__brand" href="#inicio" aria-label="EVOLTHAR Solutions, volver al inicio"><strong>EVOLTHAR</strong> <span>Solutions</span></a>
       <p class="footer__tagline">Desarrollo a tu medida, éxito a tu alcance.</p>
     </div>
     <nav class="footer__nav" aria-label="Navegación del pie de página">
@@ -32,8 +32,8 @@ const socialIcons: Record<string, string> = {
       ))}
     </nav>
     <div class="footer__legal">
-      <p>Zenith Technologic Solutions Company</p>
-      <p>© {year} ZTS Company. Todos los derechos reservados.</p>
+      <p>EVOLTHAR Solutions</p>
+      <p>© {year} EVOLTHAR Solutions. Todos los derechos reservados.</p>
     </div>
   </div>
 </footer>
@@ -42,7 +42,7 @@ const socialIcons: Record<string, string> = {
   .footer{background:#000;color:#fefefe;padding:56px var(--space-container-x) 32px;border-top:1px solid #303030}
   .footer__inner{max-width:1280px;margin-inline:auto}
   .footer__main{display:flex;flex-direction:column;gap:8px}
-  .footer__brand{width:max-content;font-size:52px;line-height:1.1;letter-spacing:-.02em}
+  .footer__brand{width:max-content;max-width:100%;font-size:clamp(26px,4vw,52px);line-height:1.1;letter-spacing:-.02em}
   .footer__brand strong{font-weight:900}
   .footer__brand span{font-weight:400}
   .footer__tagline{font-size:16px;color:#aaa}
@@ -55,6 +55,6 @@ const socialIcons: Record<string, string> = {
   .footer__static{font-size:13px;color:#eee}
   .footer__group a:hover{color:var(--color-primary)}
   .footer__legal{clear:both;display:flex;justify-content:space-between;gap:24px;border-top:1px solid #303030;margin-top:56px;padding-top:22px;color:#888;font-size:11px}
-  @media(max-width:700px){.footer{padding-block:44px 26px}.footer__nav{float:none;margin:38px 0 0;gap:40px}.footer__legal{margin-top:38px;flex-direction:column;gap:8px}.footer__brand{font-size:42px}}
+  @media(max-width:1180px){.footer{padding-block:44px 26px}.footer__nav{float:none;margin:38px 0 0;gap:40px}.footer__legal{margin-top:38px;flex-direction:column;gap:8px}.footer__brand{font-size:clamp(26px,8vw,42px)}}
   @media(max-width:420px){.footer__nav{gap:24px}.footer__group a{font-size:12px}}
 </style>

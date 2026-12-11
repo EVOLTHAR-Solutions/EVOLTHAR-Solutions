@@ -1,8 +1,8 @@
-# ZTS-Company
-Web Page for ZTS Company
+# EVOLTHAR-Solutions
+Web Page for EVOLTHAR Solutions
 
 ## Diseño UI/UX
-* Archivo principal: [ZTS Company - Landing Page in Figma](https://www.figma.com/design/U0loptO6dFNiG34cKFAaVq/ZTS-Company---Landing-Page?node-id=2-5519&t=RTb373xkdneUaioK-0)
+* Archivo principal: [EVOLTHAR Solutions - Landing Page in Figma](https://www.figma.com/design/U0loptO6dFNiG34cKFAaVq/ZTS-Company---Landing-Page?node-id=2-5519&t=RTb373xkdneUaioK-0)
 
 ## Stack
 

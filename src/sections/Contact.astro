@@ -1,5 +1,7 @@
 ---
 import { contactSection } from "../data/home";
+
+const contactEndpoint = import.meta.env.PUBLIC_CONTACT_API_URL;
 ---
 
 <section class="contact" id="contacto" aria-labelledby="contact-title">
@@ -32,13 +34,11 @@ import { contactSection } from "../data/home";
             class="contact-form"
             name="project-inquiry"
             method="POST"
-            action="/gracias"
-            data-netlify="true"
-            netlify-honeypot="bot-field"
+            action={contactEndpoint}
             aria-describedby="form-note"
             novalidate
         >
-            <input type="hidden" name="form-name" value="project-inquiry" />
+            <input type="hidden" name="startedAt" value="" />
             <p class="contact-form__honeypot" aria-hidden="true">
                 <label>
                     No llenar:{" "}
@@ -138,22 +138,94 @@ import { contactSection } from "../data/home";
             <button type="submit">
                 Enviar consulta de proyecto <span aria-hidden="true">↗</span>
             </button>
+            <p class="contact-form__status" role="status" aria-live="polite" hidden></p>
         </form>
     </div>
 </section>
 
 <script>
     const form = document.querySelector<HTMLFormElement>(".contact-form");
+    const endpoint = import.meta.env.PUBLIC_CONTACT_API_URL;
 
-    form?.addEventListener("submit", (event) => {
-        if (!form.checkValidity()) {
+    if (form) {
+        const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        const status = form.querySelector<HTMLElement>(".contact-form__status");
+        const startedAt = form.querySelector<HTMLInputElement>('input[name="startedAt"]');
+        let sending = false;
+
+        if (startedAt) startedAt.value = String(Date.now());
+
+        const setStatus = (message: string, state: "info" | "error") => {
+            if (!status) return;
+            status.textContent = message;
+            status.dataset.state = state;
+            status.hidden = !message;
+        };
+
+        const setSending = (value: boolean) => {
+            if (!submitButton) return;
+
+            if (value) {
+                submitButton.dataset.originalHtml = submitButton.innerHTML;
+                submitButton.textContent = "Enviando consulta…";
+            } else if (submitButton.dataset.originalHtml) {
+                submitButton.innerHTML = submitButton.dataset.originalHtml;
+            }
+
+            submitButton.disabled = value;
+            form.setAttribute("aria-busy", String(value));
+        };
+
+        form.addEventListener("submit", async (event) => {
             event.preventDefault();
-            window.alert(
-                "No se puede hacer la consulta del proyecto porque faltan campos obligatorios por llenar.",
-            );
-            form.querySelector<HTMLElement>(":invalid")?.focus();
-        }
-    });
+            if (sending) return;
+
+            if (!form.checkValidity()) {
+                window.alert(
+                    "No se puede hacer la consulta del proyecto porque faltan campos obligatorios por llenar.",
+                );
+                form.querySelector<HTMLElement>(":invalid")?.focus();
+                return;
+            }
+
+            if (!endpoint) {
+                setStatus(
+                    "El formulario no está disponible en este momento. Escríbanos por WhatsApp.",
+                    "error",
+                );
+                return;
+            }
+
+            const payload = Object.fromEntries(new FormData(form).entries());
+
+            sending = true;
+            setSending(true);
+            setStatus("Enviando su consulta…", "info");
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const result = await response.json().catch(() => null);
+
+                if (!response.ok || !result?.ok) {
+                    throw new Error(result?.error || "No pudimos enviar la consulta.");
+                }
+
+                window.location.assign("/gracias");
+            } catch (error) {
+                console.error(error);
+                sending = false;
+                setSending(false);
+                setStatus(
+                    "No pudimos enviar su consulta. Intente de nuevo o escríbanos por WhatsApp.",
+                    "error",
+                );
+            }
+        });
+    }
 </script>
 
 <style>
@@ -296,6 +368,21 @@ import { contactSection } from "../data/home";
         font-size: 12px;
         color: #999;
         line-height: 1.5;
+    }
+    .contact-form__status {
+        margin: -4px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    .contact-form__status[data-state="info"] {
+        color: #aaa;
+    }
+    .contact-form__status[data-state="error"] {
+        color: #ff8d96;
+    }
+    .contact-form button:disabled {
+        opacity: 0.65;
+        cursor: wait;
     }
     .contact-form .contact-form__consent {
         display: flex;
